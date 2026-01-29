@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Flix| Ultra Premium Streaming</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --red: #E50914;
+            --bg: #0b0b0b;
+            --card: #181818;
+            --text: #fff;
+            --dim: #b3b3b3;
+            --w: 260px;
+            --h: 146px;
+            --transition: 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4%;
+            z-index: 1000;
+            transition: 0.5s;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+        }
+
+        nav.active {
+            background: #000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--red);
+            letter-spacing: -2.5px;
+            cursor: pointer;
+            filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.2));
+            transition: 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 15px rgba(229, 9, 20, 0.4));
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-links li {
+            cursor: pointer;
+            color: var(--dim);
+            transition: 0.3s;
+        }
+
+        .nav-links li:hover,
+        .nav-links li.active {
+            color: #fff;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-in {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            padding: 8px 12px 8px 40px;
+            border-radius: 4px;
+            width: 0;
+            opacity: 0;
+            transition: 0.5s;
+            outline: none;
+        }
+
+        .search-box:hover .search-in,
+        .search-in:focus {
+            width: 260px;
+            opacity: 1;
+            border-color: #fff;
+        }
+
+        .u-profile {
+            width: 32px;
+            height: 32px;
+            background: var(--red);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .u-profile:hover {
+            transform: scale(1.1);
+        }
+
+        /* Hero Header */
+        .hero {
+            position: relative;
+            height: 90vh;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .hero-slider {
+            display: flex;
+            height: 100%;
+            transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding-left: 5%;
+        }
+
+        .s-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            object-fit: cover;
+            filter: brightness(40%);
+        }
+
+        .s-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(75deg, rgba(0, 0, 0, 0.95), transparent 80%);
+        }
+
+        .s-content {
+            max-width: 650px;
+            z-index: 10;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: 1s 0.4s;
+        }
+
+        .slide.active .s-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .s-title {
+            font-size: 5.5rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .s-meta {
+            color: #46d369;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            font-size: 1.1rem;
+        }
+
+        .s-desc {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            color: #e6e6e6;
+            text-shadow: 1px 1px 5px #000;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            border-radius: 4px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+            font-size: 1.05rem;
+        }
+
+        .btn-p {
+            background: #fff;
+            color: #000;
+        }
+
+        .btn-p:hover {
+            background: rgba(255, 255, 255, 0.75);
+            transform: scale(1.05);
+        }
+
+        .btn-i {
+            background: rgba(109, 109, 110, 0.8);
+            color: #fff;
+        }
+
+        .btn-i:hover {
+            background: rgba(109, 109, 110, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .main {
+            margin-top: -130px;
+            position: relative;
+            z-index: 20;
+            padding-bottom: 120px;
+        }
+
+        .row {
+            margin-bottom: 50px;
+            padding-left: 4%;
+        }
+
+        .row-h {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            transition: 0.3s;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .row-h:hover {
+            color: var(--red);
+        }
+
+        .posters {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 30px 0;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+        }
+
+        .posters::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Interactive Poster */
+        .poster {
+            min-width: var(--w);
+            height: var(--h);
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 4px;
+        }
+
+        .poster:hover {
+            transform: scale(1.45);
+            z-index: 100;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9);
+        }
+
+        .poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+        .poster:hover img {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .p-pop {
+            position: absolute;
+            bottom: -110px;
+            left: 0;
+            width: 100%;
+            background: var(--card);
+            padding: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .poster:hover .p-pop {
+            opacity: 1;
+            pointer-events: all;
+            bottom: -105px;
+        }
+
+        .p-btns {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .p-circle {
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .p-circle:hover {
+            border-color: #fff;
+            transform: scale(1.15);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .p-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .p-meta {
+            font-size: 0.7rem;
+            color: var(--dim);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tag-match {
+            color: #46d369;
+            font-weight: 700;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--red);
+            color: #fff;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: 700;
+            z-index: 3000;
+            transition: 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.5);
+        }
+
+        /* Modal Player */
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.96);
+            z-index: 4000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(12px);
+        }
+
+        .m-body {
+            width: 90%;
+            max-width: 1150px;
+            aspect-ratio: 16/9;
+            background: #000;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+            animation: pop 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        @keyframes pop {
+            from {
+                scale: 0.75;
+                opacity: 0;
+            }
+
+            to {
+                scale: 1;
+                opacity: 1;
+            }
+        }
+
+        .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--red);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+        }
+
+        .m-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 3rem;
+            color: #fff;
+            cursor: pointer;
+            z-index: 4100;
+            transition: 0.3s;
+            text-shadow: 2px 2px 10px #000;
+        }
+
+        .m-close:hover {
+            transform: rotate(90deg);
+            color: var(--red);
+        }
+
+        /* Error Message */
+        #playError {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+            width: 300px;
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #playError p {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .retry-btn {
+            background: var(--red);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .retry-btn:hover {
+            background: #b00710;
+            transform: scale(1.05);
+        }
+
+        /* Views */
+        #v-home,
+        #v-list,
+        #v-search {
+            padding-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="toast">Added to My List</div>
+    <nav id="nav">
+        <div class="logo" onclick="show('home')">K-Flix</div>
+        <ul class="nav-links">
+            <li class="active" onclick="show('home')">Home</li>
+            <li onclick="show('list')">My List</li>
+            <li onclick="filterCat('Telugu Blockbusters')">Telugu</li>
+            <li onclick="filterCat('Hollywood Blockbusters')">Hollywood</li>
+            <li onclick="filterCat('Trending Global')">Global</li>
+        </ul>
+        <div class="nav-right">
+            <div class="search-box">
+                <span style="position:absolute; left:14px; top:10px; color: #aaa; z-index: 1;">🔍</span>
+                <input type="text" class="search-in" id="search" placeholder="Titles, genres, actors..."
+                    oninput="search()">
+            </div>
+            <div class="u-profile"></div>
+        </div>
+    </nav>
+
+    <div id="v-home">
+        <div class="hero">
+            <div class="hero-slider" id="slider"></div>
+        </div>
+        <div class="main" id="rows"></div>
+    </div>
+
+    <div id="v-list" style="display:none; padding:120px 5% 50px;">
+        <h2 style="margin-bottom:40px; font-size:2.8rem; font-weight:900;">My List</h2>
+        <div id="listGrid"
+            style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:50px 20px;"></div>
+    </div>
+
+    <div id="v-search" style="display:none; padding:120px 5% 50px;">
+        <h2 id="searchTitle" style="margin-bottom:40px; font-size:2.8rem; font-weight:900;">Search Results</h2>
+        <div id="searchGrid"
+            style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:50px 20px;"></div>
+    </div>
+
+    <div id="modal">
+        <div class="m-body">
+            <span class="m-close" onclick="closeM()">&times;</span>
+            <div id="spinner" class="loading-spinner"></div>
+            <div id="playError">
+                <p>Unable to play video.<br><span style="font-size: 0.9rem; color: #888;">This sometimes happens with
+                        sample streams.</span></p>
+                <button class="retry-btn" onclick="retryPlay()">Try Another Source</button>
+            </div>
+            <video id="player" controls controlsList="nodownload">
+                <source id="videoS" src="" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // High-availability sample stream links (HTTPS)
+        const vLinks = [
+            "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+            "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+            "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+            "https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+            "https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+        ];
+
+        const featured = [
+            { t: "OPPENHEIMER", y: "2023", m: "99%", d: "A cinematic masterpiece exploring the life of J. Robert Oppenheimer, the father of the atomic bomb.", i: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa", u: vLinks[0] },
+            { t: "KALKI 2898 AD", y: "2024", m: "98%", d: "A visually stunning sci-fi epic where the modern avatar of Vishnu descends to Earth in a dystopian future.", i: "https://images.unsplash.com/photo-1542204172-373a483f30a4", u: vLinks[1] },
+            { id: 99, t: "INTERSTELLAR", y: "2014", m: "99%", d: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", i: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b", u: vLinks[2] }
+        ];
+
+        const db = [
+            // Telugu Blockbusters
+            { id: 1, cat: "Telugu Blockbusters", t: "Pushpa: The Rise", u: vLinks[0], i: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0", m: "98%", y: "2021" },
+            { id: 2, cat: "Telugu Blockbusters", t: "Bahubali 2", u: vLinks[1], i: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb", m: "99%", y: "2017" },
+            { id: 3, cat: "Telugu Blockbusters", t: "Salaar", u: vLinks[2], i: "https://images.unsplash.com/photo-1536440136628-849c177e76a1", m: "96%", y: "2023" },
+            { id: 4, cat: "Telugu Blockbusters", t: "RRR", u: vLinks[3], i: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf", m: "98%", y: "2022" },
+            { id: 5, cat: "Telugu Blockbusters", t: "Hanu-Man", u: vLinks[4], i: "https://images.unsplash.com/photo-1635805737707-575885ab0820", m: "97%", y: "2024" },
+            { id: 6, cat: "Telugu Blockbusters", t: "Eega", u: vLinks[5], i: "https://images.unsplash.com/photo-1512070679279-8988d32161be", m: "95%", y: "2012" },
+
+            // Hollywood Blockbusters
+            { id: 7, cat: "Hollywood Blockbusters", t: "The Batman", u: vLinks[6], i: "https://images.unsplash.com/photo-1536440136628-849c177e76a1", m: "97%", y: "2022" },
+            { id: 8, cat: "Hollywood Blockbusters", t: "Dark Knight", u: vLinks[0], i: "https://images.unsplash.com/photo-1478720568477-152d9b164e26", m: "99%", y: "2008" },
+            { id: 9, cat: "Hollywood Blockbusters", t: "Joker", u: vLinks[1], i: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf", m: "95%", y: "2019" },
+            { id: 10, cat: "Hollywood Blockbusters", t: "John Wick 4", u: vLinks[2], i: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0", m: "94%", y: "2023" },
+            { id: 11, cat: "Hollywood Blockbusters", t: "Top Gun", u: vLinks[3], i: "https://images.unsplash.com/photo-1512070679279-8988d32161be", m: "94%", y: "2022" },
+            { id: 12, cat: "Hollywood Blockbusters", t: "Avatar 2", u: vLinks[4], i: "https://images.unsplash.com/photo-1550684376-efcbd6e3f031", m: "93%", y: "2022" },
+
+            // Trending Global
+            { id: 13, cat: "Trending Global", t: "Inception", u: vLinks[5], i: "https://images.unsplash.com/photo-1506466010722-395aa2bef877", m: "99%", y: "2010" },
+            { id: 14, cat: "Trending Global", t: "Matrix Resurrections", u: vLinks[6], i: "https://images.unsplash.com/photo-1531259683007-016a7b628fc3", m: "92%", y: "2021" },
+            { id: 15, cat: "Trending Global", t: "Spider-Man: NWH", u: vLinks[0], i: "https://images.unsplash.com/photo-1635805737707-575885ab0820", m: "98%", y: "2021" },
+            { id: 16, cat: "Trending Global", t: "Mission Impossible 7", u: vLinks[1], i: "https://images.unsplash.com/photo-1621516757135-4309ba667362", m: "95%", y: "2023" },
+            { id: 17, cat: "Trending Global", t: "Dune: Part Two", u: vLinks[2], i: "https://images.unsplash.com/photo-1542204172-373a483f30a4", m: "98%", y: "2024" },
+
+            // Binge-worthy Shows
+            { id: 18, cat: "Binge-worthy Dramas", t: "Stranger Things", u: vLinks[3], i: "https://images.unsplash.com/photo-1626125345510-4603468eedfb", m: "97%", y: "2024" },
+            { id: 19, cat: "Binge-worthy Dramas", t: "Breaking Bad", u: vLinks[4], i: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf", m: "99%", y: "2013" },
+            { id: 20, cat: "Binge-worthy Dramas", t: "Money Heist", u: vLinks[5], i: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0", m: "98%", y: "2021" },
+            { id: 21, cat: "Binge-worthy Dramas", t: "The Witcher", u: vLinks[6], i: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23", m: "91%", y: "2023" },
+            { id: 22, cat: "Binge-worthy Dramas", t: "Game of Thrones", u: vLinks[0], i: "https://images.unsplash.com/photo-1592186486026-614ca8339dc7", m: "98%", y: "2019" }
+        ];
+
+        let myList = JSON.parse(localStorage.getItem('k-flix-list')) || [];
+        let currentUrl = "";
+
+        function createPoster(m) {
+            const d = document.createElement('div'); d.className = 'poster';
+            const isAdded = myList.some(x => x.id === m.id);
+            d.innerHTML = `
+                <img src="${m.i}?q=80&w=400" alt="${m.t}">
+                <div class="p-pop">
+                    <div class="p-btns">
+                        <div class="p-circle" onclick="play('${m.u}')" style="background:#fff; color:#000; border:none;">▶</div>
+                        <div class="p-circle" onclick="toggleList(${m.id}, event)" title="Quick List">${isAdded ? '✓' : '+'}</div>
+                        <div class="p-circle" title="Like">👍</div>
+                    </div>
+                    <div class="p-title">${m.t}</div>
+                    <div class="p-meta"><span class="tag-match">${m.m} Match</span> <span>${m.y}</span> <span style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.3); padding:0 4px; border-radius:3px;">HD</span></div>
+                </div>
+            `;
+            d.onclick = (e) => { if (e.target.className === 'poster' || e.target.tagName === 'IMG') play(m.u); };
+            return d;
+        }
+
+        function init() {
+            const s = document.getElementById('slider'), r = document.getElementById('rows');
+            featured.forEach((m, i) => {
+                const sl = document.createElement('div'); sl.className = 'slide' + (i === 0 ? ' active' : '');
+                sl.innerHTML = `<img src="${m.i}?q=90&w=1920" alt="${m.t}" class="s-img"><div class="s-overlay"></div><div class="s-content"><h1 class="s-title">${m.t}</h1><div class="s-meta"><span>${m.m} Match</span> <span style="color:#fff">${m.y}</span></div><p class="s-desc">${m.d}</p><div class="btn-group" style="display:flex; gap:15px;"><button class="btn btn-p" onclick="play('${m.u}')">▶ Play</button><button class="btn btn-i">ⓘ More Info</button></div></div>`;
+                s.appendChild(sl);
+            });
+            const cats = [...new Set(db.map(m => m.cat))];
+            cats.forEach(c => {
+                const row = document.createElement('div'); row.className = 'row';
+                row.innerHTML = `<div class="row-h" onclick="filterCat('${c}')">${c} ›</div><div class="posters"></div>`;
+                const pr = row.querySelector('.posters');
+                db.filter(x => x.cat === c).forEach(m => pr.appendChild(createPoster(m)));
+                r.appendChild(row);
+            });
+            let idx = 0; setInterval(() => { idx = (idx + 1) % featured.length; s.style.transform = `translateX(-${idx * 100}%)`; document.querySelectorAll('.slide').forEach((sl, i) => sl.classList.toggle('active', i === idx)); }, 8000);
+        }
+
+        function toggleList(id, e) {
+            e.stopPropagation();
+            const movie = db.find(x => x.id === id) || featured.find(x => x.id === id);
+            if (!movie) return;
+            const idx = myList.findIndex(x => x.id === id);
+            if (idx === -1) { myList.push(movie); showToast('Added to My List'); }
+            else { myList.splice(idx, 1); showToast('Removed from My List'); }
+            localStorage.setItem('k-flix-list', JSON.stringify(myList));
+            if (document.getElementById('v-list').style.display === 'block') updateList();
+            refreshIcons();
+        }
+
+        function refreshIcons() {
+            // Update all posters visible in the DOM
+            document.querySelectorAll('.poster').forEach(p => {
+                const title = p.querySelector('.p-title').innerText;
+                const m = db.find(x => x.t === title);
+                if (m) {
+                    const isAdded = myList.some(x => x.id === m.id);
+                    p.querySelector('.p-circle:nth-child(2)').innerText = isAdded ? '✓' : '+';
+                }
+            });
+        }
+
+        function updateList() {
+            const grid = document.getElementById('listGrid'); grid.innerHTML = "";
+            myList.forEach(m => grid.appendChild(createPoster(m)));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast'); toast.innerText = msg; toast.style.bottom = '40px';
+            setTimeout(() => toast.style.bottom = '-100px', 3000);
+        }
+
+        function play(url) {
+            currentUrl = url;
+            const modal = document.getElementById('modal');
+            const video = document.getElementById('player');
+            const source = document.getElementById('videoS');
+            const spinner = document.getElementById('spinner');
+            const errorPanel = document.getElementById('playError');
+
+            modal.style.display = 'flex';
+            spinner.style.display = 'block';
+            errorPanel.style.display = 'none';
+            video.style.display = 'none';
+
+            source.src = url;
+            video.load();
+
+            video.oncanplay = () => {
+                spinner.style.display = 'none';
+                video.style.display = 'block';
+                video.play().catch(e => {
+                    console.log("Auto-play blocked or failed:", e);
+                    // Video still shows the play button for user to click
+                });
+            };
+
+            video.onerror = () => {
+                spinner.style.display = 'none';
+                errorPanel.style.display = 'flex';
+            };
+        }
+
+        function retryPlay() {
+            // Pick a random alternative from verified links
+            const nextUrl = vLinks[Math.floor(Math.random() * vLinks.length)];
+            play(nextUrl);
+        }
+
+        function closeM() {
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('player').pause();
+            document.getElementById('videoS').src = ""; // Clear source
+        }
+
+        function show(view) {
+            const vArr = ['v-home', 'v-list', 'v-search'];
+            vArr.forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById('v-' + view).style.display = 'block';
+
+            document.querySelectorAll('.nav-links li').forEach(li => li.classList.remove('active'));
+            if (view === 'home') document.querySelector('.nav-links li:nth-child(1)').classList.add('active');
+            if (view === 'list') {
+                document.querySelector('.nav-links li:nth-child(2)').classList.add('active');
+                updateList();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function search() {
+            const query = document.getElementById('search').value.toLowerCase();
+            if (!query) { show('home'); return; }
+            show('search');
+            const grid = document.getElementById('searchGrid'); grid.innerHTML = "";
+            document.getElementById('searchTitle').innerText = `Search for "${query}"`;
+            db.filter(x => x.t.toLowerCase().includes(query) || x.cat.toLowerCase().includes(query)).forEach(m => grid.appendChild(createPoster(m)));
+        }
+
+        function filterCat(category) {
+            show('search');
+            document.getElementById('searchTitle').innerText = category;
+            const grid = document.getElementById('searchGrid'); grid.innerHTML = "";
+            db.filter(x => x.cat === category).forEach(m => grid.appendChild(createPoster(m)));
+            window.scrollTo(0, 0);
+        }
+
+        window.onscroll = () => document.getElementById('nav').classList.toggle('active', window.scrollY > 50);
+
+        // Final Fix: Handle modal close on ESC
+        window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeM(); });
+
+        init();
+    </script>
+</body>
+
+</html>
